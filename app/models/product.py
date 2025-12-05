@@ -1,7 +1,8 @@
 from datetime import datetime, timezone
+from decimal import Decimal
 from typing import Optional, List
 
-from sqlalchemy import Column, DateTime, func
+from sqlalchemy import Column, DateTime, func, Numeric
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -33,8 +34,8 @@ class Product(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     external_id: int = Field(index=True, unique=True)
     name: str = Field(index=True)
-    price: float = Field(index=True)
-    old_price: Optional[float] = None
+    price: Decimal = Field(sa_column=Column(Numeric(10, 2), index=True))
+    old_price: Optional[Decimal] = Field(default=None, sa_column=Column(Numeric(10, 2)))
     category_id: Optional[int] = Field(default=None, foreign_key="categories.id", index=True)
     main_image_url: Optional[str] = None
 
@@ -49,6 +50,9 @@ class Product(SQLModel, table=True):
 
     category: Optional[Category] = Relationship(back_populates="products")
     images: List["ProductImage"] = Relationship(
+        back_populates="product", sa_relationship_kwargs={"cascade": "all, delete-orphan"}
+    )
+    marks: List["ProductMark"] = Relationship(
         back_populates="product", sa_relationship_kwargs={"cascade": "all, delete-orphan"}
     )
 
@@ -71,3 +75,14 @@ class ProductImage(SQLModel, table=True):
     )
 
     product: Optional[Product] = Relationship(back_populates="images")
+
+
+class ProductMark(SQLModel, table=True):
+    __tablename__ = "product_marks"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    product_id: int = Field(foreign_key="products.id", index=True)
+    name: str = Field(index=True)
+    color_code: Optional[str] = None
+
+    product: Optional[Product] = Relationship(back_populates="marks")

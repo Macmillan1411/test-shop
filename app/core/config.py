@@ -2,9 +2,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    # SQLite configuration
-    DATABASE_URL: str = "sqlite+aiosqlite:///./shop.db"
-    
+    DATABASE_URL: str
+    FETCH_INTERVAL_SECONDS: int
+    ON_MAIN_URL: str
+    ON_MAIN_ALT_URL: str
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

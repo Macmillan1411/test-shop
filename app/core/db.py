@@ -9,6 +9,12 @@ async_engine = create_async_engine(
     future=True
 )
 
+async_sessionmaker = sessionmaker(
+    bind=async_engine,
+    class_=AsyncSession,
+    expire_on_commit=False
+)
+
 
 async def initdb():
     """Initialize database tables"""
@@ -18,13 +24,7 @@ async def initdb():
 
 async def get_session() -> AsyncSession:
     """Dependency to provide the session object"""
-    async_session = sessionmaker(
-        bind=async_engine,
-        class_=AsyncSession,
-        expire_on_commit=False
-    )
-
-    async with async_session() as session:
+    async with async_sessionmaker() as session:
         try:
             yield session
             await session.commit()
